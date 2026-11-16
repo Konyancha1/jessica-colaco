@@ -60,28 +60,27 @@ export const eventPopupQuery = groq`
     published == true &&
     defined(endDate) &&
     endDate > now()
-  ]
-    | order(order asc) {
-      _id,
-      title,
-      subtitle,
-      description,
-      tag,
-      image,
-      imageAlt,
-      urgent,
-      endDate,
-      meta[] {
-        icon,
-        text
-      },
-      badges,
-      cta: ctaText,
-      ctaHref: ctaUrl,
-      secondaryCta,
-      secondaryHref: secondaryUrl,
-      accentColor,
-      accentGlow,
-      order
-    }
+  ] | order(order asc) {
+    _id,
+    title,
+    subtitle,
+    description,
+    tag,
+    image,
+    imageAlt,
+    urgent,
+    endDate,
+    meta[] {
+      icon,
+      text
+    },
+    badges,
+    "cta": ctaText,
+    "ctaHref": ctaUrl,
+    secondaryCta,
+    "secondaryHref": secondaryUrl,
+    accentColor,
+    accentGlow,
+    order
+  }
 `;

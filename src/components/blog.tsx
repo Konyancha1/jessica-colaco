@@ -36,12 +36,7 @@ export default function Blog() {
         <div className="grid md:grid-cols-2 gap-5 mb-16">
 
           {/* African Creative Stack */}
-          <a
-            href={NEWSLETTER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group border border-[#1A1A1A] hover:border-[#C9A84C]/30 transition-all duration-500 bg-[#080808] overflow-hidden block no-underline"
-          >
+          <div className="group relative border border-[#1A1A1A] hover:border-[#C9A84C]/30 transition-all duration-500 bg-[#080808] overflow-hidden">
             <div className="p-8">
               <div className="flex items-center justify-between mb-5">
                 <span className="text-[9px] px-3 py-1 border border-[#C9A84C]/25 text-[#C9A84C] tracking-widest uppercase">Newsletter</span>
@@ -49,19 +44,28 @@ export default function Blog() {
                   <path d="M2 12L12 2M12 2H5M12 2V9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
+
               <h3 className="font-display text-2xl leading-snug mb-3 text-[#F0EDE6] group-hover:text-[#C9A84C] transition-colors duration-300">
-                African Creative Stack
+                <a
+                  href={NEWSLETTER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="no-underline after:absolute after:inset-0 after:content-['']"
+                >
+                  African Creative Stack
+                </a>
               </h3>
+
               <p className="text-sm text-[#A09880] leading-relaxed mb-6">
                 Dispatches on the intersection of creativity, technology, and talent across Africa. Published on LinkedIn.
               </p>
+
               <div className="flex items-center gap-3">
                 <a
                   href={NEWSLETTER_FOLLOW_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#0A66C2] text-white text-xs tracking-wide rounded-sm hover:bg-[#0958A8] transition-colors"
+                  className="relative z-10 inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#0A66C2] text-white text-xs tracking-wide rounded-sm hover:bg-[#0958A8] transition-colors"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -71,7 +75,7 @@ export default function Blog() {
               </div>
             </div>
             <div className="h-px w-0 group-hover:w-full bg-linear-to-r from-[#C9A84C] to-transparent transition-all duration-500" />
-          </a>
+          </div>
 
           {/* Musings */}
           <a
