@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { sanityClient } from "../lib/sanity";
 import { bookingQuery } from "../lib/queries";
+import PaymentPanel from "./paymentPanel";
 
 type BookingPlan = {
   _id: string;
@@ -16,7 +17,6 @@ type BookingPlan = {
 
 export default function Booking() {
   const [plan, setPlan] = useState<BookingPlan | null>(null);
-  const [hovered, setHovered] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -136,28 +136,7 @@ export default function Booking() {
                 <p className="text-xs text-[#666]">one-time session</p>
               </div>
 
-              <a
-                href={plan.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-                className="group flex items-center justify-center gap-2 w-full py-4 text-center text-sm tracking-[0.15em] uppercase font-bold transition-all duration-300 bg-[#C9A84C] text-[#0A0A0A] hover:bg-[#F0C040]"
-              >
-                Book This Session
-
-                <ArrowRight
-                  size={16}
-                  className={`transition-transform duration-300 ${
-                    hovered ? "translate-x-1" : ""
-                  }`}
-                />
-              </a>
-
-              <p className="text-center text-[11px] text-[#555] mt-4 leading-relaxed">
-                You'll be redirected to Calendly to pick a time that works for
-                you.
-              </p>
+              <PaymentPanel />
             </div>
           </div>
         )}
