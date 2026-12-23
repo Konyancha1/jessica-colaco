@@ -37,7 +37,7 @@ export async function GET(request: Request) {
   // 2. One payment = one link. The "." in the ID keeps the record private.
   const id = `booking.${reference}`;
   const existing = await sanity.getDocument(id);
-  if (existing) return Response.json({ url: existing.url });
+  if (existing) return Response.json({ url: existing.url, used: existing.used });
 
   const calendly = await fetch("https://api.calendly.com/scheduling_links", {
     method: "POST",
@@ -64,4 +64,11 @@ export async function GET(request: Request) {
   });
   const saved = await sanity.getDocument(id);
   return Response.json({ url: saved?.url });
+}
+
+export async function POST(request: Request) {
+  const reference = new URL(request.url).searchParams.get("reference");
+  if (!reference || !/^[\w-]+$/.test(reference)) return fail("Invalid reference", 400);
+  await sanity.patch(`booking.${reference}`).set({ used: true }).commit();
+  return Response.json({ ok: true });
 }

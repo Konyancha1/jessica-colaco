@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       email,
       amount: Math.round(Number(process.env.BOOKING_AMOUNT) * 100),
       currency: process.env.BOOKING_CURRENCY,
-      callback_url: process.env.BOOKING_PAGE_URL,
+      callback_url: new URL("/schedule", request.url).toString(),
       metadata: { product: "consultation" },
     }),
   });
