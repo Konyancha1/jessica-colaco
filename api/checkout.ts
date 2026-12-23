@@ -40,17 +40,50 @@ export default async function handler(
     const appUrl = getEnv("APP_URL");
     const currency = getEnv("BOOKING_CURRENCY").toUpperCase();
 
-    const bookingAmount = Number(getEnv("BOOKING_AMOUNT"));
+    // Consultation price and configured USD-to-KES exchange rate.
+    const bookingPriceUsd = Number(
+      getEnv("BOOKING_PRICE_USD")
+    );
+
+    const usdToKesRate = Number(
+      getEnv("USD_TO_KES_RATE")
+    );
 
     if (
-      !Number.isFinite(bookingAmount) ||
-      bookingAmount <= 0
+      !Number.isFinite(bookingPriceUsd) ||
+      bookingPriceUsd <= 0 ||
+      !Number.isFinite(usdToKesRate) ||
+      usdToKesRate <= 0
     ) {
-      return fail(res, "Invalid booking amount configuration", 500);
+      return fail(
+        res,
+        "Invalid booking price or exchange rate configuration",
+        500
+      );
     }
 
-    if (!/^[A-Z]{3}$/.test(currency)) {
-      return fail(res, "Invalid booking currency configuration", 500);
+    if (currency !== "KES") {
+      return fail(
+        res,
+        "Booking currency must be KES",
+        500
+      );
+    }
+
+    // Convert the USD consultation price to Kenyan shillings.
+    const bookingAmountKes = Math.round(
+      bookingPriceUsd * usdToKesRate
+    );
+
+    if (
+      !Number.isSafeInteger(bookingAmountKes) ||
+      bookingAmountKes <= 0
+    ) {
+      return fail(
+        res,
+        "Invalid converted booking amount",
+        500
+      );
     }
 
     const baseUrl = new URL(appUrl);
@@ -59,10 +92,14 @@ export default async function handler(
       baseUrl.protocol !== "https:" &&
       baseUrl.hostname !== "localhost"
     ) {
-      return fail(res, "Invalid application URL configuration", 500);
+      return fail(
+        res,
+        "Invalid application URL configuration",
+        500
+      );
     }
 
-    // Validate request body
+    // Validate request body.
     let body = req.body;
 
     if (typeof body === "string") {
@@ -79,18 +116,33 @@ export default async function handler(
         : "";
 
     if (!isValidEmail(email)) {
-      return fail(res, "Enter a valid email address", 400);
+      return fail(
+        res,
+        "Enter a valid email address",
+        400
+      );
     }
 
     const reference = `JC-${randomUUID()}`;
 
-    const amount = Math.round(bookingAmount * 100);
+    // Paystack expects amounts in minor units.
+    const amount = bookingAmountKes * 100;
 
-    if (!Number.isSafeInteger(amount) || amount <= 0) {
-      return fail(res, "Invalid payment amount", 500);
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    ) {
+      return fail(
+        res,
+        "Invalid payment amount",
+        500
+      );
     }
 
-    const callbackUrl = new URL("/schedule", baseUrl).toString();
+    const callbackUrl = new URL(
+      "/schedule",
+      baseUrl
+    ).toString();
 
     const response = await fetch(
       "https://api.paystack.co/transaction/initialize",
@@ -109,6 +161,9 @@ export default async function handler(
           metadata: {
             product: "consultation",
             customer_email: email,
+            booking_price_usd: bookingPriceUsd,
+            exchange_rate: usdToKesRate,
+            booking_amount_kes: bookingAmountKes,
           },
         }),
         signal: AbortSignal.timeout(15000),
@@ -127,10 +182,16 @@ export default async function handler(
         message: result.message,
       });
 
-      return fail(res, "Could not start payment. Please try again.", 502);
+      return fail(
+        res,
+        "Could not start payment. Please try again.",
+        502
+      );
     }
 
-    const authorizationUrl = new URL(result.data.authorization_url);
+    const authorizationUrl = new URL(
+      result.data.authorization_url
+    );
 
     if (
       authorizationUrl.protocol !== "https:" ||
@@ -138,7 +199,11 @@ export default async function handler(
     ) {
       console.error("Unexpected Paystack checkout URL");
 
-      return fail(res, "Invalid payment checkout URL", 502);
+      return fail(
+        res,
+        "Invalid payment checkout URL",
+        502
+      );
     }
 
     return res.status(200).json({
