@@ -6,20 +6,43 @@ export default function PaymentPanel() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  
   async function pay() {
+    if (busy) return;
+
     setBusy(true);
     setError("");
+
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+        }),
       });
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+
+      if (!res.ok) {
+        throw new Error(data.error || "Unable to start payment.");
+      }
+
+      if (!data.url || !data.reference) {
+        throw new Error("Invalid checkout response.");
+      }
+
       window.location.assign(data.url);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
+
       setBusy(false);
     }
   }
